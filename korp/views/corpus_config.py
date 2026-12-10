@@ -1,6 +1,7 @@
 import glob
 import json
 import os
+import re
 from pathlib import Path
 
 import yaml
@@ -27,6 +28,9 @@ def corpus_config(args):
     If no mode or corpora are specified, the mode 'default' is used.
     """
     mode_name = args.get("mode", "default")
+    # Security: mode is used to build a file path, so only allow plain names (prevents path traversal)
+    if not re.match(r"^[\w\-]+\Z", mode_name):
+        raise ValueError("Invalid mode name.")
     corpora = utils.parse_corpora(args)
     cache_checksum = utils.get_hash((mode_name, sorted(corpora), app.config["LAB_MODE"]))
 

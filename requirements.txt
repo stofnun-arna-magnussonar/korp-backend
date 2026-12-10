@@ -1,10 +1,15 @@
-Flask~=2.2.3
-Flask-Cors==3.0.10
-Flask-MySQLdb==0.2.0
-mysqlclient==1.3.13
-gevent~=22.10.2
-psycopg2==2.9.5
-psutil~=5.9.5
-pymemcache~=4.0.0
-python-dateutil~=2.8.2
-PyYAML~=6.0
+# Pinned 2026-11-25 (security upgrade; installed in venv3)
+Flask==3.1.0
+Werkzeug==3.1.3
+Jinja2==3.1.6
+Flask-Cors==6.0.1
+Flask-MySQLdb==2.0.0
+mysqlclient==2.2.6
+gevent==24.11.1
+greenlet==3.1.1
+gunicorn==23.0.0
+psycopg2==2.9.10
+psutil==6.1.1
+pymemcache==4.0.0
+python-dateutil==2.9.0.post0
+PyYAML==6.0.2

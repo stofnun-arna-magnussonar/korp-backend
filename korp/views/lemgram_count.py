@@ -12,6 +12,10 @@ bp = Blueprint("lemgram_count", __name__)
 @utils.prevent_timeout
 def lemgram_count(args):
     """Return lemgram statistics per corpus."""
+    # Not available here: the database has no data for these corpora (and the code below is MySQL-only).
+    # Set LEMGRAM_COUNT_ENABLED = True in instance/config.py to enable it.
+    if not app.config.get("LEMGRAM_COUNT_ENABLED", False):
+        raise ValueError("Lemgram counts are not available on this server.")
     utils.assert_key("lemgram", args, r"", True)
     utils.assert_key("corpus", args, utils.IS_IDENT)
     utils.assert_key("count", args, r"(lemgram|prefix|suffix)")

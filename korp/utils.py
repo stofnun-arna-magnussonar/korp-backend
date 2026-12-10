@@ -5,8 +5,8 @@ import hashlib
 import inspect
 import json
 import os
-import random
 import re
+import secrets
 import sys
 import time
 import traceback
@@ -77,7 +77,8 @@ def main_handler(generator):
                 error = {"ERROR": {"type": exc[0].__name__,
                                    "value": str(exc[1])
                                    }}
-                if "debug" in args:
+                # Security: only show tracebacks when explicitly enabled in config, not to any client asking for it
+                if "debug" in args and app.config.get("ALLOW_DEBUG_TRACEBACKS", False):
                     error["ERROR"]["traceback"] = "".join(traceback.format_exception(*exc)).splitlines()
                 return error
 
@@ -392,7 +393,7 @@ def query_optimize(cqp, cqpparams, find_match=True, expand=True, free_search=Fal
     else:
         cmd[0] += ";"
 
-    return 0, cmd
+    return 0, make_query(cmd[0].rstrip(";")) + cmd[1:]
 
 
 ################################################################################
@@ -519,7 +520,7 @@ def make_cqp(cqp, within=None, cut=None, expand=None):
 def make_query(cqp):
     """Create web-safe commands for a CQP query.
     """
-    querylock = random.randrange(10 ** 8, 10 ** 9)
+    querylock = secrets.randbelow(9 * 10**8) + 10**8
     return ["set QueryLock %s;" % querylock,
             "%s;" % cqp,
             "unlock %s;" % querylock]

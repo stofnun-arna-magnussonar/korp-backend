@@ -1,5 +1,6 @@
 import itertools
 import math
+import re
 import time
 from collections import defaultdict
 from copy import deepcopy
@@ -11,6 +12,7 @@ from pymemcache.exceptions import MemcacheError
 from korp import utils
 from korp.db import mysql
 from korp.memcached import memcached
+
 from . import query
 
 bp = Blueprint("relations", __name__)
@@ -21,6 +23,10 @@ bp = Blueprint("relations", __name__)
 @utils.prevent_timeout
 def relations(args, abort_event=None):
     """Calculate word picture data."""
+    # Not available here: the database has no data for these corpora (and the code below is MySQL-only).
+    # Set WORD_PICTURE_ENABLED = True in instance/config.py to enable it.
+    if not app.config.get("WORD_PICTURE_ENABLED", False):
+        raise ValueError("The word picture is not available on this server.")
     utils.assert_key("corpus", args, utils.IS_IDENT, True)
     utils.assert_key("word", args, "", True)
     utils.assert_key("type", args, r"(word|lemgram)", False)
@@ -269,6 +275,10 @@ def relations(args, abort_event=None):
 @utils.prevent_timeout
 def relations_sentences(args):
     """Execute a CQP query to find sentences with a given relation from a word picture."""
+    # Not available here: the database has no data for these corpora (and the code below is MySQL-only).
+    # Set WORD_PICTURE_ENABLED = True in instance/config.py to enable it.
+    if not app.config.get("WORD_PICTURE_ENABLED", False):
+        raise ValueError("The word picture is not available on this server.")
     utils.assert_key("source", args, "", True)
     utils.assert_key("start", args, utils.IS_NUMBER, False)
     utils.assert_key("end", args, utils.IS_NUMBER, False)
@@ -278,6 +288,8 @@ def relations_sentences(args):
         temp_source = temp_source.split(utils.QUERY_DELIM)
     source = defaultdict(set)
     for s in temp_source:
+        if not isinstance(s, str) or not re.fullmatch(r"[\w-]+:[0-9]+", s):
+            raise ValueError("Invalid source value; expected CORPUS:ID.")
         c, i = s.split(":")
         source[c].add(i)
 
