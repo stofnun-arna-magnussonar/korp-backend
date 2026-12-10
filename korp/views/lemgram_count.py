@@ -1,4 +1,5 @@
 from flask import Blueprint
+from flask import current_app as app
 
 from korp import utils
 from korp.db import mysql
