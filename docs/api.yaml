@@ -1,7 +1,7 @@
 openapi: 3.0.2
 info: 
   title: Korp API
-  version: 8.1.0
+  version: 8.3.1
   description: |
     # Introduction
     
@@ -645,6 +645,8 @@ paths:
       summary: Distribution Over Time
       description: |
         Show the distribution of all tokens in a corpus over time.
+        Combined totals include only corpora the requester can access.
+        When per-corpus results are included, each denied corpus has an empty object as its value.
         
         ### Example
 
@@ -956,11 +958,12 @@ paths:
           in: query
           explode: false
         - name: corpus
-          description: Corpus name. All corpora if omitted.
+          description: Corpus name.
           schema:
             type: array
             items:
               type: string
+          required: true
           in: query
           explode: false
         - name: count

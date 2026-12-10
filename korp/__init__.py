@@ -11,7 +11,7 @@ from korp.db import mysql
 from korp.memcached import memcached
 
 # The version of this script
-__version__ = "8.2.5"
+__version__ = "8.3.1"
 
 
 def create_app():
@@ -31,6 +31,16 @@ def create_app():
         app.config.from_pyfile(str(instance_config_path))
     else:
         print(f"Configure Korp by copying config.py to '{app.instance_path}' and modifying that copy")
+
+    if app.config["PLUGINS_CONFIG"].get("plugins.auth", {}).get("PROTECTED_FILE"):
+        raise RuntimeError(
+            "PROTECTED_FILE is no longer supported. Korp now determines corpus protection "
+            "from CWB .info files. Before restarting, add 'Protected: true' to the .info "
+            "file of every corpus listed in your old protected file, invalidate cached "
+            "corpus metadata, and then remove PROTECTED_FILE from "
+            "PLUGINS_CONFIG['plugins.auth']. Removing the setting alone does not protect "
+            "those corpora. See the README for upgrade instructions."
+        )
 
     cwb.init(
         executable=app.config["CQP_EXECUTABLE"],
